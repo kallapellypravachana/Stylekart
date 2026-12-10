@@ -1,0 +1,81 @@
+{% macro render_product_card(product, wishlist_ids) %}
+<article class="sk-product-card">
+  <div class="sk-product-media">
+    <a href="{{ url_for('products.product_details', product_id=product.id) }}">
+      <img
+        src="{{ product.primary_image }}"
+        alt="{{ product.name }}"
+        loading="lazy"
+        onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+      />
+    </a>
+
+    {% if product.discount_percent > 0 %}
+      <span class="sk-discount-badge">{{ product.discount_percent|int }}% OFF</span>
+    {% endif %}
+
+    {% if not product.in_stock %}
+      <span class="sk-stock-badge" style="background:rgba(198,55,81,0.92);">Out of Stock</span>
+    {% elif product.total_stock <= 10 %}
+      <span class="sk-stock-badge">Few Left</span>
+    {% endif %}
+
+    <form action="{{ url_for('wishlist.toggle_wishlist', product_id=product.id) }}" method="post">
+      <button
+        type="submit"
+        class="sk-wishlist-float {% if product.id in wishlist_ids %}active{% endif %}"
+        title="{% if product.id in wishlist_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}"
+        aria-label="Toggle wishlist for {{ product.name }}"
+      >
+        {% if product.id in wishlist_ids %}&#9829;{% else %}&#9825;{% endif %}
+      </button>
+    </form>
+  </div>
+
+  <div class="sk-product-body">
+    <div class="sk-product-meta">
+      <span>{{ product.brand }}</span>
+      {% if product.review_count > 0 %}
+        <span style="color:#c87a19;">&#9733; {{ product.avg_rating }} ({{ product.review_count }})</span>
+      {% else %}
+        <span>New</span>
+      {% endif %}
+    </div>
+
+    <a href="{{ url_for('products.product_details', product_id=product.id) }}" class="sk-product-title">
+      {{ product.name }}
+    </a>
+
+    <div class="sk-price-row">
+      <span class="sk-price-now">₹{{ "{:,.0f}".format(product.final_price) }}</span>
+      {% if product.discount_percent > 0 %}
+        <span class="sk-price-old">₹{{ "{:,.0f}".format(product.price) }}</span>
+      {% endif %}
+    </div>
+
+    <div class="sk-variant-mini">
+      <span>Sizes: {{ product.sizes|join(', ') }}</span>
+      {% if product.colors %}
+        <div class="sk-color-dots" style="margin-left:6px;">
+          {% for c in product.colors[:4] %}
+            <span class="sk-color-dot" style="background-color: {{ c.hex }};" title="{{ c.name }}"></span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="sk-card-actions">
+      <a href="{{ url_for('products.product_details', product_id=product.id) }}" class="btn btn-outline btn-sm">
+        View Details
+      </a>
+      <form action="{{ url_for('cart.add_to_cart') }}" method="post">
+        <input type="hidden" name="product_id" value="{{ product.id }}" />
+        <input type="hidden" name="quantity" value="1" />
+        <button type="submit" class="btn btn-primary btn-sm btn-block" {% if not product.in_stock %}disabled{% endif %}>
+          {% if product.in_stock %}Add to Cart{% else %}Sold Out{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+</article>
+{% endmacro %}

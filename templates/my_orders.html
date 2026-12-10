@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}My Orders — StyleKart{% endblock %}
+
+{% block content %}
+<section class="sk-page-banner">
+  <div class="container">
+    <h1>My Orders</h1>
+    <p>Track your Cash on Delivery orders and review your purchase history.</p>
+  </div>
+</section>
+
+<div class="container" style="padding:2rem 0 3rem;">
+  {% if orders %}
+    <div style="display:flex;flex-direction:column;gap:1.35rem;">
+      {% for order in orders %}
+        <article class="sk-panel">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--sk-border);padding-bottom:0.9rem;margin-bottom:1rem;">
+            <div>
+              <strong style="font-size:1.08rem;">Order {{ order.order_number }}</strong>
+              <div style="font-size:0.84rem;color:var(--sk-muted);">
+                Placed on {{ order.created_at }} • Payment: <strong>{{ order.payment_method }}</strong>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <span class="sk-status sk-status-{{ order.status }}">{{ order.status }}</span>
+              <strong style="font-size:1.12rem;color:var(--sk-pink-dark);">₹{{ "{:,.2f}".format(order.total_amount) }}</strong>
+              <a href="{{ url_for('orders.my_order_detail', order_id=order.id) }}" class="btn btn-outline btn-sm">Order Details</a>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:1.2rem;align-items:start;">
+            <div style="display:flex;flex-direction:column;gap:0.65rem;">
+              {% for item in order["items"] %}
+                <div style="display:flex;align-items:center;gap:0.85rem;">
+                  <img
+                    src="{{ item.image_url }}"
+                    alt="{{ item.product_name }}"
+                    style="width:54px;height:66px;object-fit:cover;border-radius:8px;border:1px solid var(--sk-border);"
+                    onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+                  />
+                  <div>
+                    <a href="{{ url_for('products.product_details', product_id=item.product_id) }}" style="font-weight:700;font-size:0.94rem;">
+                      {{ item.product_name }}
+                    </a>
+                    <div style="font-size:0.82rem;color:var(--sk-muted);">
+                      Size: {{ item.size }} • Colour: {{ item.color }} • Qty: {{ item.quantity }} • ₹{{ "{:,.0f}".format(item.line_total) }}
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+
+            <div style="background:var(--sk-pink-bg);padding:0.9rem;border-radius:10px;font-size:0.85rem;">
+              <strong>Delivery Address</strong>
+              <p style="color:var(--sk-muted);margin-top:0.25rem;">
+                {{ order.customer_name }} ({{ order.customer_phone }})<br />
+                {{ order.delivery_address }}, {{ order.city }}, {{ order.state }} — {{ order.pin_code }}
+              </p>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="sk-panel" style="text-align:center;padding:3rem 1.5rem;">
+      <h2 style="margin-bottom:0.5rem;">You haven't placed any orders yet</h2>
+      <p style="color:var(--sk-muted);margin-bottom:1.35rem;">
+        Browse our latest fashion edits and place your first Cash on Delivery order!
+      </p>
+      <a href="{{ url_for('products.shop_all') }}" class="btn btn-primary">Start Shopping</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

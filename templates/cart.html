@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart — StyleKart{% endblock %}
+
+{% block content %}
+<section class="sk-page-banner">
+  <div class="container">
+    <h1>Your Shopping Cart</h1>
+    <p>Review your selected sizes, colours, and quantities before Cash on Delivery checkout.</p>
+  </div>
+</section>
+
+<div class="container" style="padding:2rem 0 3rem;">
+  {% if cart_items %}
+    <div class="sk-two-col">
+      <div class="sk-panel">
+        {% for item in cart_items %}
+          <div class="sk-cart-item">
+            <img
+              src="{{ item.image_url }}"
+              alt="{{ item.product_name }}"
+              onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+            />
+            <div>
+              <a href="{{ url_for('products.product_details', product_id=item.product_id) }}" style="font-weight:700;font-size:1.02rem;">
+                {{ item.product_name }}
+              </a>
+              <p style="font-size:0.85rem;color:var(--sk-muted);margin:0.2rem 0;">
+                Size: <strong>{{ item.size }}</strong> • Colour: <strong>{{ item.color }}</strong>
+              </p>
+              <p style="font-weight:700;color:var(--sk-pink-dark);">
+                ₹{{ "{:,.0f}".format(item.final_unit_price) }}
+                {% if item.discount_percent > 0 %}
+                  <span class="sk-price-old">₹{{ "{:,.0f}".format(item.price) }}</span>
+                {% endif %}
+              </p>
+
+              <div style="display:flex;align-items:center;gap:0.75rem;margin-top:0.65rem;flex-wrap:wrap;">
+                <form action="{{ url_for('cart.update_cart_item', item_id=item.cart_item_id) }}" method="post" class="sk-qty-controls">
+                  <button type="submit" name="action" value="decrease" class="sk-qty-btn" aria-label="Decrease quantity">-</button>
+                  <span style="min-width:26px;text-align:center;font-weight:700;">{{ item.quantity }}</span>
+                  <button type="submit" name="action" value="increase" class="sk-qty-btn" aria-label="Increase quantity">+</button>
+                </form>
+
+                <form action="{{ url_for('cart.remove_cart_item', item_id=item.cart_item_id) }}" method="post">
+                  <button type="submit" class="btn btn-soft btn-sm" style="color:var(--sk-danger);">Remove</button>
+                </form>
+              </div>
+            </div>
+
+            <div style="text-align:right;font-weight:800;font-size:1.05rem;">
+              ₹{{ "{:,.0f}".format(item.line_total) }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <aside class="sk-panel">
+        <h2 style="font-size:1.4rem;margin-bottom:1rem;">Order Summary</h2>
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.6rem;">
+          <span>Subtotal</span>
+          <strong>₹{{ "{:,.2f}".format(totals.subtotal) }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.6rem;">
+          <span>Shipping</span>
+          <strong>
+            {% if totals.shipping == 0 %}
+              <span style="color:var(--sk-success);">FREE</span>
+            {% else %}
+              ₹{{ "{:,.2f}".format(totals.shipping) }}
+            {% endif %}
+          </strong>
+        </div>
+        <div style="border-top:1px solid var(--sk-border);margin:0.85rem 0;padding-top:0.85rem;display:flex;justify-content:space-between;font-size:1.18rem;">
+          <strong>Total Amount</strong>
+          <strong style="color:var(--sk-pink-dark);">₹{{ "{:,.2f}".format(totals.total) }}</strong>
+        </div>
+
+        <p style="font-size:0.82rem;color:var(--sk-muted);margin-bottom:1.1rem;">
+          Payment Method: <strong>Cash on Delivery (COD)</strong>
+        </p>
+
+        <a href="{{ url_for('orders.checkout') }}" class="btn btn-primary btn-block" style="margin-bottom:0.7rem;">
+          Proceed to Checkout
+        </a>
+        <a href="{{ url_for('products.shop_all') }}" class="btn btn-outline btn-block">
+          Continue Shopping
+        </a>
+      </aside>
+    </div>
+  {% else %}
+    <div class="sk-panel" style="text-align:center;padding:3.2rem 1.5rem;">
+      <h2 style="margin-bottom:0.5rem;">Your StyleKart cart is empty</h2>
+      <p style="color:var(--sk-muted);margin-bottom:1.4rem;">
+        Explore our Women, Men, and Accessories collections to add your favourite pieces.
+      </p>
+      <a href="{{ url_for('products.shop_all') }}" class="btn btn-primary">Continue Shopping</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

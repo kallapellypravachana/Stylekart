@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/wishlist"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "product_id": 2
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const data = pm.response.json();
+      if (data.wishlist_item_id) {
+        pm.collectionVariables.set('wishlist_item_id', String(data.wishlist_item_id));
+      }
+    language: text/javascript
+order: 1000

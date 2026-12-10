@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist — StyleKart{% endblock %}
+
+{% block content %}
+<section class="sk-page-banner">
+  <div class="container">
+    <h1>My Saved Wishlist</h1>
+    <p>Keep your favourite looks close and move them to your shopping bag anytime.</p>
+  </div>
+</section>
+
+<div class="container" style="padding:2rem 0 3rem;">
+  {% if wishlist_items %}
+    <div class="sk-product-grid">
+      {% for item in wishlist_items %}
+        <article class="sk-product-card">
+          <div class="sk-product-media">
+            <a href="{{ url_for('products.product_details', product_id=item.product_id) }}">
+              <img
+                src="{{ item.image_url }}"
+                alt="{{ item.product_name }}"
+                onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+              />
+            </a>
+            {% if item.discount_percent > 0 %}
+              <span class="sk-discount-badge">{{ item.discount_percent|int }}% OFF</span>
+            {% endif %}
+          </div>
+
+          <div class="sk-product-body">
+            <div class="sk-product-meta">
+              <span>{{ item.brand }}</span>
+              <span>{{ item.section|title }}</span>
+            </div>
+            <a href="{{ url_for('products.product_details', product_id=item.product_id) }}" class="sk-product-title">
+              {{ item.product_name }}
+            </a>
+            <div class="sk-price-row">
+              <span class="sk-price-now">₹{{ "{:,.0f}".format(item.final_price) }}</span>
+              {% if item.discount_percent > 0 %}
+                <span class="sk-price-old">₹{{ "{:,.0f}".format(item.price) }}</span>
+              {% endif %}
+            </div>
+
+            <div class="sk-card-actions" style="margin-top:auto;">
+              <form action="{{ url_for('wishlist.move_wishlist_to_cart', item_id=item.wishlist_item_id) }}" method="post">
+                <button type="submit" class="btn btn-primary btn-sm btn-block" {% if not item.in_stock %}disabled{% endif %}>
+                  {% if item.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+                </button>
+              </form>
+              <form action="{{ url_for('wishlist.remove_wishlist_item', item_id=item.wishlist_item_id) }}" method="post">
+                <button type="submit" class="btn btn-soft btn-sm btn-block" style="color:var(--sk-danger);">Remove</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="sk-panel" style="text-align:center;padding:3rem 1.5rem;">
+      <h2 style="margin-bottom:0.5rem;">Your wishlist is empty</h2>
+      <p style="color:var(--sk-muted);margin-bottom:1.35rem;">
+        Tap the heart icon on any item while browsing to save it for later.
+      </p>
+      <a href="{{ url_for('products.shop_all') }}" class="btn btn-primary">Explore Styles</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

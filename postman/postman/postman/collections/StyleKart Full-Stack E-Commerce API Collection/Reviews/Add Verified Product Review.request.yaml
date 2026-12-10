@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/api/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "product_id": {{product_id}},
+      "rating": 5,
+      "title": "Gorgeous satin finish and true fit",
+      "comment": "The fabric feels luxurious and the Cash on Delivery experience was smooth."
+    }
+order: 1000

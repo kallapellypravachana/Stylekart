@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 3052cc78-601a-4eed-8c19-2eb9c4e13338
+
+cloudResources:
+  collections:
+    ../postman/collections/StyleKart Full-Stack E-Commerce API Collection: ec2096b6-52a0-4706-8593-d57e9016e192
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{base_url}}/api/products/category/men"
+method: GET
+order: 4000

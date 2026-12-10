@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} — StyleKart{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:2.5rem 0 3.5rem;">
+  <div class="sk-panel" style="max-width:860px;margin:0 auto;">
+    <div style="text-align:center;padding-bottom:1.4rem;border-bottom:1px solid var(--sk-border);margin-bottom:1.4rem;">
+      <span class="sk-eyebrow">Order Confirmed</span>
+      <h1 style="font-size:2rem;margin-bottom:0.4rem;">Thank you, {{ order.customer_name }}!</h1>
+      <p style="color:var(--sk-muted);">
+        Order Number: <strong>{{ order.order_number }}</strong> • Placed on {{ order.created_at }}
+      </p>
+      <div style="margin-top:0.75rem;">
+        <span class="sk-status sk-status-{{ order.status }}">{{ order.status }}</span>
+        <span class="sk-status" style="background:var(--sk-pink-soft);color:var(--sk-pink-dark);margin-left:0.4rem;">
+          {{ order.payment_method }}
+        </span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+      <div>
+        <h3 style="font-size:1.1rem;margin-bottom:0.4rem;">Delivery Address</h3>
+        <p style="font-size:0.92rem;color:var(--sk-muted);">
+          <strong>{{ order.customer_name }}</strong><br />
+          {{ order.delivery_address }}<br />
+          {{ order.city }}, {{ order.state }} — {{ order.pin_code }}<br />
+          Phone: {{ order.customer_phone }}
+        </p>
+      </div>
+      <div>
+        <h3 style="font-size:1.1rem;margin-bottom:0.4rem;">Payment Summary</h3>
+        <p style="font-size:0.92rem;color:var(--sk-muted);">
+          Subtotal: <strong>₹{{ "{:,.2f}".format(order.subtotal_amount) }}</strong><br />
+          Shipping: <strong>{% if order.shipping_amount == 0 %}FREE{% else %}₹{{ "{:,.2f}".format(order.shipping_amount) }}{% endif %}</strong><br />
+          Total Amount: <strong style="color:var(--sk-pink-dark);font-size:1.08rem;">₹{{ "{:,.2f}".format(order.total_amount) }}</strong>
+        </p>
+      </div>
+    </div>
+
+    <h3 style="font-size:1.15rem;margin-bottom:0.75rem;">Items Ordered</h3>
+    <div class="sk-table-wrap">
+      <table class="sk-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Variant</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Line Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order["items"] %}
+            <tr>
+              <td>
+                <a href="{{ url_for('products.product_details', product_id=item.product_id) }}" style="font-weight:700;">
+                  {{ item.product_name }}
+                </a>
+              </td>
+              <td>{{ item.size }} / {{ item.color }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ "{:,.2f}".format(item.final_unit_price) }}</td>
+              <td><strong>₹{{ "{:,.2f}".format(item.line_total) }}</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:1rem;margin-top:1.75rem;flex-wrap:wrap;">
+      <a href="{{ url_for('orders.my_orders') }}" class="btn btn-outline">View All My Orders</a>
+      <a href="{{ url_for('products.shop_all') }}" class="btn btn-primary">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

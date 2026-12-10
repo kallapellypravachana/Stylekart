@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Cash on Delivery Checkout — StyleKart{% endblock %}
+
+{% block content %}
+<section class="sk-page-banner">
+  <div class="container">
+    <h1>Cash on Delivery Checkout</h1>
+    <p>Enter your delivery address and confirm your order with Pay on Delivery.</p>
+  </div>
+</section>
+
+<div class="container" style="padding:2rem 0 3rem;">
+  <div class="sk-two-col">
+    <form id="skCheckoutForm" method="post" action="{{ url_for('orders.checkout') }}" class="sk-panel">
+      <h2 style="font-size:1.45rem;margin-bottom:1.1rem;">Delivery Details</h2>
+
+      <div class="sk-form-group">
+        <label for="custName">Customer Full Name</label>
+        <input id="custName" type="text" name="customer_name" class="sk-input" value="{{ form_data.get('customer_name', '') }}" required />
+      </div>
+
+      <div class="sk-form-group">
+        <label for="custPhone">Phone Number</label>
+        <input id="custPhone" type="tel" name="customer_phone" class="sk-input" placeholder="10-digit mobile number" value="{{ form_data.get('customer_phone', '') }}" required />
+      </div>
+
+      <div class="sk-form-group">
+        <label for="delAddr">Delivery Street Address</label>
+        <textarea id="delAddr" name="delivery_address" rows="3" class="sk-textarea" placeholder="House / Flat No., Building, Street, Landmark" minlength="8" required>{{ form_data.get('delivery_address', '') }}</textarea>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="sk-form-group">
+          <label for="delCity">City</label>
+          <input id="delCity" type="text" name="city" class="sk-input" value="{{ form_data.get('city', '') }}" required />
+        </div>
+        <div class="sk-form-group">
+          <label for="delState">State</label>
+          <input id="delState" type="text" name="state" class="sk-input" value="{{ form_data.get('state', '') }}" required />
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="sk-form-group">
+          <label for="delPin">PIN Code</label>
+          <input id="delPin" type="text" name="pin_code" class="sk-input" placeholder="e.g. 560001" pattern="[0-9]{5,6}" value="{{ form_data.get('pin_code', '') }}" required />
+        </div>
+        <div class="sk-form-group">
+          <label for="delNotes">Delivery Notes (Optional)</label>
+          <input id="delNotes" type="text" name="notes" class="sk-input" placeholder="Call on arrival..." value="{{ form_data.get('notes', '') }}" />
+        </div>
+      </div>
+
+      <div style="margin:1.25rem 0;padding:1rem;border-radius:12px;background:var(--sk-pink-bg);border:2px solid var(--sk-pink);">
+        <label style="display:flex;align-items:center;gap:0.6rem;font-weight:700;cursor:pointer;">
+          <input type="radio" name="payment_method" value="Cash on Delivery" checked required />
+          Cash on Delivery (COD) — Pay via Cash or UPI at Doorstep
+        </label>
+        <p style="font-size:0.83rem;color:var(--sk-muted);margin:0.35rem 0 0 1.45rem;">
+          StyleKart exclusively supports Cash on Delivery for effortless, risk-free shopping.
+        </p>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Place Order (Cash on Delivery)</button>
+    </form>
+
+    <aside class="sk-panel">
+      <h2 style="font-size:1.35rem;margin-bottom:1rem;">Order Summary</h2>
+      <div style="display:flex;flex-direction:column;gap:0.85rem;margin-bottom:1.1rem;">
+        {% for item in cart_items %}
+          <div style="display:flex;justify-content:space-between;gap:0.75rem;font-size:0.9rem;border-bottom:1px solid var(--sk-border);padding-bottom:0.65rem;">
+            <div>
+              <strong>{{ item.product_name }}</strong>
+              <div style="font-size:0.8rem;color:var(--sk-muted);">
+                {{ item.size }} • {{ item.color }} &times; {{ item.quantity }}
+              </div>
+            </div>
+            <strong>₹{{ "{:,.0f}".format(item.line_total) }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;">
+        <span>Subtotal</span>
+        <strong>₹{{ "{:,.2f}".format(totals.subtotal) }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;">
+        <span>Shipping</span>
+        <strong>{% if totals.shipping == 0 %}FREE{% else %}₹{{ "{:,.2f}".format(totals.shipping) }}{% endif %}</strong>
+      </div>
+      <div style="border-top:1px solid var(--sk-border);margin-top:0.75rem;padding-top:0.75rem;display:flex;justify-content:space-between;font-size:1.18rem;">
+        <strong>Total Payable on Delivery</strong>
+        <strong style="color:var(--sk-pink-dark);">₹{{ "{:,.2f}".format(totals.total) }}</strong>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

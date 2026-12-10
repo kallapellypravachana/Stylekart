@@ -1,0 +1,131 @@
+{% from "_product_card.html" import render_product_card %}
+
+<section class="sk-page-banner">
+  <div class="container">
+    <span class="sk-eyebrow">StyleKart Curated Edit</span>
+    <h1>{{ page_title }}</h1>
+    <p>{{ page_subtitle }}</p>
+  </div>
+</section>
+
+<section class="container sk-shop-layout">
+  <aside class="sk-filter-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+      <h3 style="font-size:1.15rem;">Filter Styles</h3>
+      <a href="{{ request.path }}" style="font-size:0.82rem;color:var(--sk-pink-dark);font-weight:600;">Reset All</a>
+    </div>
+
+    <form method="get" action="{{ request.path }}">
+      <div class="sk-filter-group">
+        <label for="filterQ">Keyword Search</label>
+        <input
+          id="filterQ"
+          type="search"
+          name="q"
+          class="sk-input"
+          placeholder="Search product or brand..."
+          value="{{ active_filters.q }}"
+        />
+      </div>
+
+      <div class="sk-filter-group">
+        <label for="filterCategory">Category</label>
+        <select id="filterCategory" name="category" class="sk-select">
+          <option value="">All Categories</option>
+          {% for cat in filters.subcategories %}
+            <option value="{{ cat.slug }}" {% if active_filters.category == cat.slug %}selected{% endif %}>
+              {{ cat.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="sk-filter-group">
+        <label>Price Range (₹)</label>
+        <div class="sk-price-inputs">
+          <input
+            type="number"
+            name="min_price"
+            class="sk-input"
+            placeholder="Min ₹"
+            min="0"
+            value="{{ active_filters.min_price }}"
+          />
+          <input
+            type="number"
+            name="max_price"
+            class="sk-input"
+            placeholder="Max ₹"
+            min="0"
+            value="{{ active_filters.max_price }}"
+          />
+        </div>
+      </div>
+
+      <div class="sk-filter-group">
+        <label for="filterSize">Size</label>
+        <select id="filterSize" name="size" class="sk-select">
+          <option value="">All Sizes</option>
+          {% for sz in filters.sizes %}
+            <option value="{{ sz }}" {% if active_filters.size == sz %}selected{% endif %}>{{ sz }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="sk-filter-group">
+        <label for="filterColor">Colour</label>
+        <select id="filterColor" name="color" class="sk-select">
+          <option value="">All Colours</option>
+          {% for col in filters.colors %}
+            <option value="{{ col.color }}" {% if active_filters.color == col.color %}selected{% endif %}>
+              {{ col.color }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="sk-filter-group">
+        <label for="filterSort">Sort By</label>
+        <select id="filterSort" name="sort" class="sk-select">
+          <option value="newest" {% if active_filters.sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+          <option value="price_asc" {% if active_filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if active_filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="discount" {% if active_filters.sort == 'discount' %}selected{% endif %}>Biggest Discounts</option>
+          <option value="name_asc" {% if active_filters.sort == 'name_asc' %}selected{% endif %}>Name: A to Z</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Apply Filters</button>
+    </form>
+  </aside>
+
+  <div>
+    <div class="sk-toolbar">
+      <div style="font-size:0.92rem;font-weight:600;">
+        Showing <strong>{{ products|length }}</strong> product{% if products|length != 1 %}s{% endif %}
+        {% if active_filters.q %} for "<em>{{ active_filters.q }}</em>"{% endif %}
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="{{ url_for('products.women_page') }}" class="btn btn-sm {% if section == 'women' %}btn-primary{% else %}btn-soft{% endif %}">Women</a>
+        <a href="{{ url_for('products.men_page') }}" class="btn btn-sm {% if section == 'men' %}btn-primary{% else %}btn-soft{% endif %}">Men</a>
+        <a href="{{ url_for('products.accessories_page') }}" class="btn btn-sm {% if section == 'accessories' %}btn-primary{% else %}btn-soft{% endif %}">Accessories</a>
+      </div>
+    </div>
+
+    {% if products %}
+      <div class="sk-product-grid" style="grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));">
+        {% for product in products %}
+          {{ render_product_card(product, wishlist_product_ids) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sk-panel" style="text-align:center;padding:3rem 1.5rem;">
+        <h3 style="margin-bottom:0.6rem;">No matching styles found</h3>
+        <p style="color:var(--sk-muted);margin-bottom:1.25rem;">
+          Try clearing one or more filters or explore another StyleKart collection.
+        </p>
+        <a href="{{ request.path }}" class="btn btn-primary">View All Items</a>
+      </div>
+    {% endif %}
+  </div>
+</section>

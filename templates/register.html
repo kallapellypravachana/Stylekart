@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Create Account — StyleKart{% endblock %}
+
+{% block content %}
+<div class="container sk-auth-wrap">
+  <div class="sk-auth-card">
+    <span class="sk-eyebrow">Join StyleKart</span>
+    <h1 style="font-size:1.85rem;margin-bottom:0.35rem;">Create Customer Account</h1>
+    <p style="color:var(--sk-muted);font-size:0.9rem;margin-bottom:1.5rem;">
+      Shop curated fashion with personalized wishlists and fast COD checkout.
+    </p>
+
+    <form method="post" action="{{ url_for('auth.register') }}">
+      <div class="sk-form-group">
+        <label for="regName">Full Name</label>
+        <input
+          id="regName"
+          type="text"
+          name="full_name"
+          class="sk-input"
+          placeholder="e.g. Ananya Sharma"
+          value="{{ form_data.get('full_name', '') }}"
+          minlength="2"
+          required
+        />
+      </div>
+
+      <div class="sk-form-group">
+        <label for="regEmail">Email Address</label>
+        <input
+          id="regEmail"
+          type="email"
+          name="email"
+          class="sk-input"
+          placeholder="ananya@example.com"
+          value="{{ form_data.get('email', '') }}"
+          required
+        />
+      </div>
+
+      <div class="sk-form-group">
+        <label for="regPhone">Phone Number</label>
+        <input
+          id="regPhone"
+          type="tel"
+          name="phone"
+          class="sk-input"
+          placeholder="10-digit mobile number"
+          value="{{ form_data.get('phone', '') }}"
+          required
+        />
+      </div>
+
+      <div class="sk-form-group">
+        <label for="regPassword">Password</label>
+        <div class="sk-password-wrap">
+          <input
+            id="regPassword"
+            type="password"
+            name="password"
+            class="sk-input"
+            placeholder="Minimum 6 characters"
+            minlength="6"
+            required
+          />
+          <button type="button" class="sk-toggle-pw" data-toggle-password="regPassword">Show</button>
+        </div>
+      </div>
+
+      <div class="sk-form-group">
+        <label for="regConfirm">Confirm Password</label>
+        <div class="sk-password-wrap">
+          <input
+            id="regConfirm"
+            type="password"
+            name="confirm_password"
+            class="sk-input"
+            placeholder="Re-enter your password"
+            minlength="6"
+            required
+          />
+          <button type="button" class="sk-toggle-pw" data-toggle-password="regConfirm">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Register Account</button>
+    </form>
+
+    <p style="text-align:center;margin-top:1.35rem;font-size:0.9rem;color:var(--sk-muted);">
+      Already have an account?
+      <a href="{{ url_for('auth.login') }}" style="color:var(--sk-pink-dark);font-weight:700;">Log in here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

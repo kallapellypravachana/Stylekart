@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% from "_product_card.html" import render_product_card %}
+
+{% block title %}{{ product.name }} — StyleKart{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:2rem 0 3rem;">
+  <div style="margin-bottom:1rem;font-size:0.86rem;color:var(--sk-muted);">
+    <a href="{{ url_for('products.home') }}">Home</a> /
+    <a href="{{ url_for('products.' + product.section + '_page') }}">{{ product.section|title }}</a> /
+    <span>{{ product.name }}</span>
+  </div>
+
+  <div class="sk-detail-grid">
+    <!-- Product Gallery -->
+    <div>
+      <div class="sk-gallery-main">
+        <img
+          id="skMainProductImg"
+          src="{{ product.primary_image }}"
+          alt="{{ product.name }}"
+          onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+        />
+      </div>
+
+      {% if product.images|length > 1 %}
+        <div class="sk-gallery-thumbs">
+          {% for img in product.images %}
+            <button
+              type="button"
+              class="sk-thumb-btn {% if loop.first %}active{% endif %}"
+              data-image-src="{{ img.image_url }}"
+            >
+              <img
+                src="{{ img.image_url }}"
+                alt="{{ img.alt_text or product.name }}"
+                onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+              />
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Product Information & Variant Controls -->
+    <div>
+      <span class="sk-eyebrow">{{ product.brand }} • {{ product.category_name }}</span>
+      <h1 style="font-size:2rem;margin-bottom:0.5rem;">{{ product.name }}</h1>
+
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+        {% if product.review_count > 0 %}
+          <span style="color:#c87a19;font-weight:700;">&#9733; {{ product.avg_rating }} / 5.0</span>
+          <span style="color:var(--sk-muted);font-size:0.88rem;">({{ product.review_count }} verified review{% if product.review_count != 1 %}s{% endif %})</span>
+        {% else %}
+          <span style="color:var(--sk-purple);font-size:0.88rem;font-weight:600;">Be the first to review after purchase</span>
+        {% endif %}
+      </div>
+
+      <div class="sk-price-row" style="margin-bottom:1rem;">
+        <span class="sk-price-now" style="font-size:1.7rem;">₹{{ "{:,.0f}".format(product.final_price) }}</span>
+        {% if product.discount_percent > 0 %}
+          <span class="sk-price-old" style="font-size:1.05rem;">₹{{ "{:,.0f}".format(product.price) }}</span>
+          <span class="sk-status" style="background:var(--sk-pink-soft);color:var(--sk-pink-dark);">
+            Save {{ product.discount_percent|int }}%
+          </span>
+        {% endif %}
+      </div>
+
+      <p style="color:var(--sk-muted);margin-bottom:1.35rem;">{{ product.description }}</p>
+
+      <!-- Size Selection -->
+      <div class="sk-form-group">
+        <label>Select Size</label>
+        <div class="sk-pill-group">
+          {% for sz in product.sizes %}
+            <button
+              type="button"
+              class="sk-choice-pill {% if loop.first %}active{% endif %}"
+              data-select-size="{{ sz }}"
+            >
+              {{ sz }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Colour Selection -->
+      <div class="sk-form-group">
+        <label>Select Colour</label>
+        <div class="sk-pill-group">
+          {% for col in product.colors %}
+            <button
+              type="button"
+              class="sk-choice-pill {% if loop.first %}active{% endif %}"
+              data-select-color="{{ col.name }}"
+            >
+              <span class="sk-color-dot" style="background-color: {{ col.hex }};"></span>
+              {{ col.name }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <p id="skStockStatusText" style="font-size:0.9rem;font-weight:700;margin:0.85rem 0;"></p>
+
+      <!-- Add to Cart Form -->
+      <form action="{{ url_for('cart.add_to_cart') }}" method="post" style="margin-bottom:0.85rem;">
+        <input type="hidden" name="product_id" value="{{ product.id }}" />
+        <input type="hidden" id="skSelectedVariantId" name="variant_id" value="{{ product.variants[0].id if product.variants else '' }}" />
+        <input type="hidden" id="skSelectedSize" name="size" value="{{ product.variants[0].size if product.variants else '' }}" />
+        <input type="hidden" id="skSelectedColor" name="color" value="{{ product.variants[0].color if product.variants else '' }}" />
+
+        <div style="display:flex;gap:0.85rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
+          <label for="skQtyInput" style="font-weight:700;font-size:0.9rem;">Quantity:</label>
+          <input
+            id="skQtyInput"
+            type="number"
+            name="quantity"
+            class="sk-input"
+            value="1"
+            min="1"
+            max="20"
+            style="width:90px;"
+          />
+        </div>
+
+        <div style="display:flex;gap:0.85rem;flex-wrap:wrap;">
+          <button type="submit" id="skDetailAddBtn" class="btn btn-primary" style="flex:1;min-width:190px;">
+            Add to Cart
+          </button>
+        </div>
+      </form>
+
+      <form action="{{ url_for('wishlist.toggle_wishlist', product_id=product.id) }}" method="post">
+        <button type="submit" class="btn btn-outline btn-block">
+          {% if product.id in wishlist_product_ids %}
+            &#9829; Saved in Wishlist (Click to Remove)
+          {% else %}
+            &#9825; Add to Wishlist
+          {% endif %}
+        </button>
+      </form>
+
+      <div style="margin-top:1.35rem;padding:1rem;border-radius:12px;background:var(--sk-pink-bg);border:1px solid var(--sk-border);font-size:0.86rem;">
+        <strong>Cash on Delivery Eligible</strong> • Free shipping on orders above ₹999 • Easy 7-day exchanges
+      </div>
+    </div>
+  </div>
+
+  <!-- Variant JSON for Interactive Selector -->
+  <script id="skVariantData" type="application/json">{{ product.variants|tojson }}</script>
+
+  <!-- Ratings & Reviews Section -->
+  <section class="sk-panel" style="margin-top:2rem;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem;">
+      <div>
+        <h2 style="font-size:1.65rem;">Customer Ratings &amp; Reviews</h2>
+        <p style="color:var(--sk-muted);font-size:0.9rem;">
+          Average Rating: <strong>{{ product.avg_rating if product.review_count > 0 else 'No ratings yet' }}</strong>
+          ({{ product.review_count }} verified review{% if product.review_count != 1 %}s{% endif %})
+        </p>
+      </div>
+    </div>
+
+    {% if can_review %}
+      <form
+        action="{{ url_for('reviews.submit_review', product_id=product.id) }}"
+        method="post"
+        style="background:var(--sk-pink-bg);padding:1.25rem;border-radius:12px;border:1px solid var(--sk-border);margin-bottom:1.5rem;"
+      >
+        <h3 style="font-size:1.15rem;margin-bottom:0.85rem;">Write a Verified Buyer Review</h3>
+        <div style="display:grid;grid-template-columns:160px 1fr;gap:1rem;margin-bottom:0.85rem;">
+          <div>
+            <label for="revRating" style="font-size:0.84rem;font-weight:700;display:block;margin-bottom:0.3rem;">Rating</label>
+            <select id="revRating" name="rating" class="sk-select" required>
+              <option value="5">5 ★ — Excellent</option>
+              <option value="4">4 ★ — Very Good</option>
+              <option value="3">3 ★ — Good</option>
+              <option value="2">2 ★ — Fair</option>
+              <option value="1">1 ★ — Poor</option>
+            </select>
+          </div>
+          <div>
+            <label for="revTitle" style="font-size:0.84rem;font-weight:700;display:block;margin-bottom:0.3rem;">Review Headline</label>
+            <input id="revTitle" type="text" name="title" class="sk-input" placeholder="e.g. Beautiful fabric and flattering fit" minlength="3" maxlength="150" required />
+          </div>
+        </div>
+        <div class="sk-form-group">
+          <label for="revComment">Your Review</label>
+          <textarea id="revComment" name="comment" rows="3" class="sk-textarea" placeholder="Share details on sizing, fabric quality, and delivery..." minlength="10" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Publish Review</button>
+      </form>
+    {% elif has_reviewed %}
+      <div class="sk-alert sk-alert-info" style="margin-bottom:1.25rem;">
+        You have already submitted a verified review for this product.
+      </div>
+    {% else %}
+      <p style="font-size:0.88rem;color:var(--sk-muted);margin-bottom:1.25rem;">
+        Only customers who have purchased this item can submit a verified review.
+      </p>
+    {% endif %}
+
+    {% if reviews %}
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        {% for rev in reviews %}
+          <div style="border-top:1px solid var(--sk-border);padding-top:1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+              <div>
+                <strong style="color:#c87a19;">{% for _ in range(rev.rating) %}&#9733;{% endfor %}</strong>
+                <strong style="margin-left:0.4rem;">{{ rev.title }}</strong>
+              </div>
+              <span class="sk-status sk-status-Delivered">Verified Buyer</span>
+            </div>
+            <p style="margin:0.45rem 0;color:var(--sk-text);font-size:0.93rem;">{{ rev.comment }}</p>
+            <span style="font-size:0.8rem;color:var(--sk-muted);">By {{ rev.reviewer_name }} • {{ rev.created_at }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--sk-muted);">No reviews yet for this piece.</p>
+    {% endif %}
+  </section>
+
+  {% if related_products %}
+    <section style="margin-top:2.5rem;">
+      <div class="sk-section-head">
+        <div>
+          <h2>You May Also Love</h2>
+        </div>
+      </div>
+      <div class="sk-product-grid">
+        {% for item in related_products %}
+          {{ render_product_card(item, wishlist_product_ids) }}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

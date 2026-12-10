@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/admin/inventory/{{variant_id}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "stock_quantity": 25
+    }
+order: 6000

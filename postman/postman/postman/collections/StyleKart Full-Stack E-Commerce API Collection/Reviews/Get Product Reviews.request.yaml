@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{base_url}}/api/reviews/{{product_id}}"
+method: GET
+order: 2000

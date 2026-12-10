@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% from "_product_card.html" import render_product_card %}
+
+{% block title %}StyleKart — Curated Women, Men & Accessories Fashion{% endblock %}
+
+{% block content %}
+  <!-- Hero Fashion Banner -->
+  <section class="sk-hero">
+    <div class="container">
+      <div class="sk-hero-card">
+        <div>
+          <span class="sk-eyebrow">New Season Edit 2026</span>
+          <h1 class="sk-hero-title">
+            Elevate Your Wardrobe in <span>Blush, Silk &amp; Tailored Grace</span>
+          </h1>
+          <p class="sk-hero-desc">
+            Discover contemporary Women's silhouettes, crisp Men's tailoring, and luminous everyday accessories — delivered to your doorstep with Cash on Delivery.
+          </p>
+          <div class="sk-hero-actions">
+            <a href="{{ url_for('products.women_page') }}" class="btn btn-primary">Shop Women</a>
+            <a href="{{ url_for('products.men_page') }}" class="btn btn-outline">Shop Men</a>
+            <a href="{{ url_for('products.accessories_page') }}" class="btn btn-soft">Explore Accessories</a>
+          </div>
+          <div class="sk-hero-stats">
+            <div>
+              <strong>24+ Curated Looks</strong>
+              <span>Ready to ship today</span>
+            </div>
+            <div>
+              <strong>Cash on Delivery</strong>
+              <span>Pay conveniently at doorstep</span>
+            </div>
+            <div>
+              <strong>Free Shipping</strong>
+              <span>On orders above ₹999</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sk-hero-media">
+          <img
+            src="{{ url_for('static', filename='images/banners/hero-fashion.png') }}"
+            alt="StyleKart Fashion Editorial Banner"
+            onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shop by Category -->
+  <section class="sk-section">
+    <div class="container">
+      <div class="sk-section-head">
+        <div>
+          <h2>Shop by Category</h2>
+          <p>Explore signature pieces across Women, Men, and Accessories.</p>
+        </div>
+      </div>
+
+      <div class="sk-category-grid">
+        <a href="{{ url_for('products.women_page') }}" class="sk-cat-card">
+          <div class="sk-cat-info">
+            <span>Collection 01</span>
+            <h3>Women</h3>
+            <p>Tops, midi dresses, chikankari kurtis, wide-leg denim &amp; sarees.</p>
+            <span class="btn btn-soft btn-sm">Explore Women &rarr;</span>
+          </div>
+          <div class="sk-cat-thumb">
+            <img
+              src="{{ url_for('static', filename='images/women/rose-chiffon-wrap-dress.png') }}"
+              alt="Women Collection"
+              onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+            />
+          </div>
+        </a>
+
+        <a href="{{ url_for('products.men_page') }}" class="sk-cat-card">
+          <div class="sk-cat-info">
+            <span>Collection 02</span>
+            <h3>Men</h3>
+            <p>Oxford shirts, Supima tees, selvedge jeans, chinos &amp; blazers.</p>
+            <span class="btn btn-soft btn-sm">Explore Men &rarr;</span>
+          </div>
+          <div class="sk-cat-thumb">
+            <img
+              src="{{ url_for('static', filename='images/men/charcoal-two-piece-blazer.png') }}"
+              alt="Men Collection"
+              onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+            />
+          </div>
+        </a>
+
+        <a href="{{ url_for('products.accessories_page') }}" class="sk-cat-card">
+          <div class="sk-cat-info">
+            <span>Collection 03</span>
+            <h3>Accessories</h3>
+            <p>Rose-gold watches, quilted bags, pearl jewellery &amp; sunglasses.</p>
+            <span class="btn btn-soft btn-sm">Explore Accessories &rarr;</span>
+          </div>
+          <div class="sk-cat-thumb">
+            <img
+              src="{{ url_for('static', filename='images/accessories/quilted-blush-leather-handbag.png') }}"
+              alt="Accessories Collection"
+              onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+            />
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <section class="sk-section" style="background:#fff;border-top:1px solid var(--sk-border);border-bottom:1px solid var(--sk-border);">
+    <div class="container">
+      <div class="sk-section-head">
+        <div>
+          <h2>Featured Styles</h2>
+          <p>Handpicked statement pieces our stylists love right now.</p>
+        </div>
+        <a href="{{ url_for('products.shop_all') }}" class="btn btn-outline btn-sm">View All Products</a>
+      </div>
+      <div class="sk-product-grid">
+        {% for product in featured_products[:4] %}
+          {{ render_product_card(product, wishlist_product_ids) }}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Promotional Banners -->
+  <section class="sk-section">
+    <div class="container">
+      <div class="sk-promo-grid">
+        <div class="sk-promo-card">
+          <img
+            src="{{ url_for('static', filename='images/banners/women-promo.png') }}"
+            alt="Festive Women Edit Promo"
+            onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+          />
+          <div class="sk-promo-overlay">
+            <h3>Festive &amp; Brunch Edit</h3>
+            <p>Up to 25% off on Organza Anarkalis, Chiffon Wrap Dresses &amp; Chikankari Sets.</p>
+            <a href="{{ url_for('products.women_page') }}" class="btn btn-primary btn-sm">Shop Women's Edit</a>
+          </div>
+        </div>
+
+        <div class="sk-promo-card">
+          <img
+            src="{{ url_for('static', filename='images/banners/men-accessories-promo.png') }}"
+            alt="Men & Accessories Promo"
+            onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+          />
+          <div class="sk-promo-overlay">
+            <h3>Sharp Tailoring &amp; Timepieces</h3>
+            <p>Pair Oxford shirts and charcoal blazers with rose-gold watches and leather essentials.</p>
+            <a href="{{ url_for('products.men_page') }}" class="btn btn-primary btn-sm">Shop Men &amp; Essentials</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- New Arrivals -->
+  <section class="sk-section">
+    <div class="container">
+      <div class="sk-section-head">
+        <div>
+          <h2>New Arrivals</h2>
+          <p>Freshly added silhouettes across Women, Men, and Accessories.</p>
+        </div>
+        <a href="{{ url_for('products.shop_all', sort='newest') }}" class="btn btn-outline btn-sm">See All New</a>
+      </div>
+      <div class="sk-product-grid">
+        {% for product in new_arrivals[:4] %}
+          {{ render_product_card(product, wishlist_product_ids) }}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Best-Selling Products -->
+  <section class="sk-section" style="background:#fff;border-top:1px solid var(--sk-border);">
+    <div class="container">
+      <div class="sk-section-head">
+        <div>
+          <h2>Best-Selling Favourites</h2>
+          <p>Most-loved styles ordered across India with Cash on Delivery.</p>
+        </div>
+        <a href="{{ url_for('products.shop_all', sort='discount') }}" class="btn btn-outline btn-sm">Top Deals</a>
+      </div>
+      <div class="sk-product-grid">
+        {% for product in best_sellers[:4] %}
+          {{ render_product_card(product, wishlist_product_ids) }}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

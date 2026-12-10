@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — StyleKart{% endblock %}
+
+{% block content %}
+<section class="sk-page-banner">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <span class="sk-eyebrow">Admin Control Center</span>
+      <h1>StyleKart Management Dashboard</h1>
+      <p>Signed in as <strong>{{ current_admin.name }}</strong> (@{{ current_admin.username }})</p>
+    </div>
+    <div style="display:flex;gap:0.75rem;">
+      <a href="{{ url_for('products.home') }}" class="btn btn-outline btn-sm">View Storefront</a>
+      <a href="{{ url_for('admin.logout') }}" class="btn btn-purple btn-sm">Admin Logout</a>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="padding:2rem 0 3.5rem;">
+  <!-- KPI Metrics -->
+  <div class="sk-metrics-grid">
+    <div class="sk-metric-card">
+      <span>Total Products</span>
+      <strong>{{ metrics.total_products }}</strong>
+    </div>
+    <div class="sk-metric-card">
+      <span>Total Customers</span>
+      <strong>{{ metrics.total_customers }}</strong>
+    </div>
+    <div class="sk-metric-card">
+      <span>Total Orders</span>
+      <strong>{{ metrics.total_orders }}</strong>
+    </div>
+    <div class="sk-metric-card">
+      <span>Pending Orders</span>
+      <strong>{{ metrics.pending_orders }}</strong>
+    </div>
+    <div class="sk-metric-card">
+      <span>Completed Orders</span>
+      <strong>{{ metrics.completed_orders }}</strong>
+    </div>
+  </div>
+
+  <!-- Add New Product & Recent Orders -->
+  <div class="sk-two-col" style="margin-bottom:2rem;">
+    <section class="sk-panel">
+      <h2 style="font-size:1.4rem;margin-bottom:1rem;">Add New Product</h2>
+      <form method="post" action="{{ url_for('admin.add_product') }}" enctype="multipart/form-data">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;">
+          <div class="sk-form-group">
+            <label for="prodName">Product Name</label>
+            <input id="prodName" type="text" name="name" class="sk-input" placeholder="e.g. Pink Silk Kurta" required />
+          </div>
+          <div class="sk-form-group">
+            <label for="prodBrand">Brand</label>
+            <input id="prodBrand" type="text" name="brand" class="sk-input" value="StyleKart Studio" required />
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;">
+          <div class="sk-form-group">
+            <label for="prodSection">Collection Section</label>
+            <select id="prodSection" name="section" class="sk-select" required>
+              <option value="women">Women</option>
+              <option value="men">Men</option>
+              <option value="accessories">Accessories</option>
+            </select>
+          </div>
+          <div class="sk-form-group">
+            <label for="prodCategory">Subcategory (Optional)</label>
+            <select id="prodCategory" name="category_id" class="sk-select">
+              <option value="">Auto-match section</option>
+              {% for cat in categories %}
+                {% if cat.parent_id %}
+                  <option value="{{ cat.id }}">{{ cat.section|title }} — {{ cat.name }}</option>
+                {% endif %}
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.85rem;">
+          <div class="sk-form-group">
+            <label for="prodPrice">Price (₹)</label>
+            <input id="prodPrice" type="number" name="price" step="0.01" min="1" class="sk-input" required />
+          </div>
+          <div class="sk-form-group">
+            <label for="prodDiscount">Discount (%)</label>
+            <input id="prodDiscount" type="number" name="discount_percent" step="0.01" min="0" max="90" value="0" class="sk-input" />
+          </div>
+          <div class="sk-form-group">
+            <label for="prodStock">Initial Stock / Variant</label>
+            <input id="prodStock" type="number" name="stock_quantity" min="0" value="15" class="sk-input" required />
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;">
+          <div class="sk-form-group">
+            <label for="prodSizes">Sizes (comma-separated)</label>
+            <input id="prodSizes" type="text" name="sizes" class="sk-input" value="S, M, L, XL" required />
+          </div>
+          <div class="sk-form-group">
+            <label for="prodColors">Colours (comma-separated)</label>
+            <input id="prodColors" type="text" name="colors" class="sk-input" value="Blush Pink, Ivory" required />
+          </div>
+        </div>
+
+        <div class="sk-form-group">
+          <label for="prodDesc">Product Description</label>
+          <textarea id="prodDesc" name="description" rows="2" class="sk-textarea" minlength="10" placeholder="Fabric, fit, styling and care details..." required></textarea>
+        </div>
+
+        <div class="sk-form-group">
+          <label for="prodImages">Upload Product Images (PNG, JPG, WEBP — multiple allowed)</label>
+          <input id="prodImages" type="file" name="images" class="sk-input" accept=".png,.jpg,.jpeg,.webp" multiple />
+        </div>
+
+        <div style="display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:1rem;font-size:0.86rem;">
+          <label><input type="checkbox" name="is_featured" value="1" /> Featured</label>
+          <label><input type="checkbox" name="is_new_arrival" value="1" checked /> New Arrival</label>
+          <label><input type="checkbox" name="is_best_seller" value="1" /> Best Seller</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Publish Product to Storefront</button>
+      </form>
+    </section>
+
+    <!-- Recent Orders Summary -->
+    <section class="sk-panel">
+      <h2 style="font-size:1.4rem;margin-bottom:1rem;">Recent Orders</h2>
+      {% if recent_orders %}
+        <div class="sk-table-wrap">
+          <table class="sk-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in recent_orders %}
+                <tr>
+                  <td><strong>{{ o.order_number }}</strong></td>
+                  <td>
+                    {{ o.customer_name }}<br />
+                    <span style="font-size:0.78rem;color:var(--sk-muted);">{{ o.city }}</span>
+                  </td>
+                  <td>₹{{ "{:,.0f}".format(o.total_amount) }}</td>
+                  <td><span class="sk-status sk-status-{{ o.status }}">{{ o.status }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--sk-muted);">No orders placed yet.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Product & Inventory Management Table -->
+  <section class="sk-panel" style="margin-bottom:2rem;">
+    <h2 style="font-size:1.4rem;margin-bottom:1rem;">Product Catalog &amp; Inventory Management ({{ products|length }})</h2>
+    <div class="sk-table-wrap">
+      <table class="sk-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Section / Category</th>
+            <th>Pricing</th>
+            <th>Variants &amp; Stock</th>
+            <th>Edit &amp; Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for prod in products %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                  <img
+                    src="{{ prod.primary_image }}"
+                    alt="{{ prod.name }}"
+                    style="width:48px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--sk-border);"
+                    onerror="this.onerror=null;this.src='/static/images/banners/product-placeholder.png';"
+                  />
+                  <div>
+                    <strong>{{ prod.name }}</strong>
+                    <div style="font-size:0.78rem;color:var(--sk-muted);">ID #{{ prod.id }} • {{ prod.brand }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ prod.section|title }}<br /><span style="font-size:0.78rem;color:var(--sk-muted);">{{ prod.category_name }}</span></td>
+              <td>
+                <strong>₹{{ "{:,.0f}".format(prod.final_price) }}</strong>
+                {% if prod.discount_percent > 0 %}
+                  <div style="font-size:0.78rem;color:var(--sk-pink-dark);">{{ prod.discount_percent|int }}% off (MRP ₹{{ "{:,.0f}".format(prod.price) }})</div>
+                {% endif %}
+              </td>
+              <td>
+                <div style="display:flex;flex-direction:column;gap:0.35rem;">
+                  {% for v in prod.variants %}
+                    <form action="{{ url_for('admin.update_inventory') }}" method="post" style="display:flex;align-items:center;gap:0.35rem;font-size:0.78rem;">
+                      <input type="hidden" name="variant_id" value="{{ v.id }}" />
+                      <span style="min-width:110px;">{{ v.size }} / {{ v.color }}</span>
+                      <input type="number" name="stock_quantity" min="0" value="{{ v.stock_quantity }}" class="sk-input" style="width:68px;padding:0.25rem 0.4rem;font-size:0.78rem;" />
+                      <button type="submit" class="btn btn-soft btn-sm" style="padding:0.22rem 0.55rem;font-size:0.74rem;">Save</button>
+                    </form>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>
+                <details style="margin-bottom:0.45rem;">
+                  <summary style="cursor:pointer;font-weight:600;color:var(--sk-purple);font-size:0.84rem;">Quick Edit</summary>
+                  <form method="post" action="{{ url_for('admin.edit_product', product_id=prod.id) }}" enctype="multipart/form-data" style="margin-top:0.5rem;display:flex;flex-direction:column;gap:0.4rem;min-width:220px;">
+                    <input type="text" name="name" value="{{ prod.name }}" class="sk-input" style="padding:0.35rem;font-size:0.8rem;" required />
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem;">
+                      <input type="number" step="0.01" name="price" value="{{ prod.price }}" class="sk-input" style="padding:0.35rem;font-size:0.8rem;" required />
+                      <input type="number" step="0.01" name="discount_percent" value="{{ prod.discount_percent }}" class="sk-input" style="padding:0.35rem;font-size:0.8rem;" />
+                    </div>
+                    <select name="section" class="sk-select" style="padding:0.35rem;font-size:0.8rem;">
+                      <option value="women" {% if prod.section == 'women' %}selected{% endif %}>Women</option>
+                      <option value="men" {% if prod.section == 'men' %}selected{% endif %}>Men</option>
+                      <option value="accessories" {% if prod.section == 'accessories' %}selected{% endif %}>Accessories</option>
+                    </select>
+                    <input type="file" name="images" accept=".png,.jpg,.jpeg,.webp" multiple style="font-size:0.76rem;" />
+                    <button type="submit" class="btn btn-primary btn-sm">Update Product</button>
+                  </form>
+                </details>
+
+                <form method="post" action="{{ url_for('admin.delete_product', product_id=prod.id) }}" onsubmit="return confirm('Delete or archive {{ prod.name }}?');">
+                  <button type="submit" class="btn btn-soft btn-sm" style="color:var(--sk-danger);">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Customer Order Management Table -->
+  <section class="sk-panel">
+    <h2 style="font-size:1.4rem;margin-bottom:1rem;">All Customer Orders ({{ orders|length }})</h2>
+    {% if orders %}
+      <div class="sk-table-wrap">
+        <table class="sk-table">
+          <thead>
+            <tr>
+              <th>Order &amp; Date</th>
+              <th>Customer &amp; Delivery Address</th>
+              <th>Ordered Items</th>
+              <th>COD Total</th>
+              <th>Status Management</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>
+                  <strong>{{ order.order_number }}</strong><br />
+                  <span style="font-size:0.78rem;color:var(--sk-muted);">{{ order.created_at }}</span>
+                </td>
+                <td style="font-size:0.84rem;">
+                  <strong>{{ order.customer_name }}</strong> ({{ order.customer_phone }})<br />
+                  <span style="color:var(--sk-muted);">{{ order.delivery_address }}, {{ order.city }}, {{ order.state }} — {{ order.pin_code }}</span>
+                </td>
+                <td style="font-size:0.82rem;">
+                  {% for item in order["items"] %}
+                    <div>{{ item.product_name }} ({{ item.size }}/{{ item.color }}) &times; {{ item.quantity }}</div>
+                  {% endfor %}
+                </td>
+                <td>
+                  <strong>₹{{ "{:,.2f}".format(order.total_amount) }}</strong><br />
+                  <span style="font-size:0.76rem;color:var(--sk-purple);">{{ order.payment_method }}</span>
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.update_order_status', order_id=order.id) }}" style="display:flex;gap:0.4rem;align-items:center;">
+                    <select name="status" class="sk-select" style="padding:0.35rem 0.5rem;font-size:0.82rem;min-width:125px;">
+                      {% for st in allowed_statuses %}
+                        <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-purple btn-sm">Update</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color:var(--sk-muted);">No customer orders have been placed yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

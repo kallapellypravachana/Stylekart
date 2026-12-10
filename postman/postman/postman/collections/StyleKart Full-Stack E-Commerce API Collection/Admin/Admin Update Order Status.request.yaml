@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/admin/orders/{{order_id}}/status"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "status": "Confirmed"
+    }
+order: 8000

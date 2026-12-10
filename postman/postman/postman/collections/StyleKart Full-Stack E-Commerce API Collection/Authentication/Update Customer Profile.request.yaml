@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/api/auth/profile"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "full_name": "Ananya S. Sharma",
+      "phone": "9876543211"
+    }
+order: 5000

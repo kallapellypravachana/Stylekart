@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base_url}}/api/products/search?q=Chiffon"
+method: GET
+queryParams:
+  q: Chiffon
+order: 6000

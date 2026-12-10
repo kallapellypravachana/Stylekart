@@ -1,0 +1,13 @@
+$kind: collection
+description: Complete REST API collection for StyleKart (Flask + MySQL). Uses Flask session cookies; Postman automatically stores and sends session cookies per host.
+variables:
+  base_url: http://127.0.0.1:5000
+  product_id: "1"
+  variant_id: "1"
+  cart_item_id: "1"
+  wishlist_item_id: "1"
+  order_id: "1"
+  customer_email: ananya.test@example.com
+  customer_password: StyleKart@123
+  admin_identifier: stylekart_admin
+  admin_password: REPLACE_WITH_YOUR_ADMIN_PASSWORD

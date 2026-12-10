@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Customer Login — StyleKart{% endblock %}
+
+{% block content %}
+<div class="container sk-auth-wrap">
+  <div class="sk-auth-card">
+    <span class="sk-eyebrow">Welcome Back</span>
+    <h1 style="font-size:1.85rem;margin-bottom:0.35rem;">Sign in to StyleKart</h1>
+    <p style="color:var(--sk-muted);font-size:0.9rem;margin-bottom:1.5rem;">
+      Access your shopping cart, saved wishlist, and Cash-on-Delivery orders.
+    </p>
+
+    <form method="post" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="next" value="{{ next_url }}" />
+
+      <div class="sk-form-group">
+        <label for="loginEmail">Email Address</label>
+        <input
+          id="loginEmail"
+          type="email"
+          name="email"
+          class="sk-input"
+          placeholder="you@example.com"
+          value="{{ email }}"
+          required
+        />
+      </div>
+
+      <div class="sk-form-group">
+        <label for="loginPassword">Password</label>
+        <div class="sk-password-wrap">
+          <input
+            id="loginPassword"
+            type="password"
+            name="password"
+            class="sk-input"
+            placeholder="Enter your password"
+            required
+          />
+          <button type="button" class="sk-toggle-pw" data-toggle-password="loginPassword">Show</button>
+        </div>
+      </div>
+
+      <div class="sk-form-group" style="display:flex;align-items:center;justify-content:space-between;">
+        <label style="display:inline-flex;align-items:center;gap:0.45rem;margin:0;cursor:pointer;font-weight:500;">
+          <input type="checkbox" name="remember_me" value="1" />
+          Remember me for 14 days
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Login to My Account</button>
+    </form>
+
+    <p style="text-align:center;margin-top:1.35rem;font-size:0.9rem;color:var(--sk-muted);">
+      New to StyleKart?
+      <a href="{{ url_for('auth.register') }}" style="color:var(--sk-pink-dark);font-weight:700;">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
