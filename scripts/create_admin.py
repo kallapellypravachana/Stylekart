@@ -5,7 +5,6 @@ Usage:
 It reads ADMIN_INIT_* variables from .env if present, or prompts interactively
 without hardcoding any default production password.
 """
-
 import ssl
 import getpass
 import os
@@ -96,7 +95,7 @@ def create_admin():
             charset="utf8mb4",
             cursorclass=DictCursor,
             autocommit=False,
-            ssl=dict(),
+            ssl=ssl.create_default_context(),
         )
         with conn.cursor() as cursor:
             cursor.execute(
