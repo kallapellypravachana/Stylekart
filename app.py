@@ -2,7 +2,7 @@
 
 import os
 from flask import Flask, jsonify, render_template, request, session
-
+from scripts.create_admin import create_admin
 from config import Config, ProductionConfig
 from database import db as db_module
 from database.db import query_all, query_one
@@ -37,7 +37,8 @@ def create_app(config_object=None):
     app.register_blueprint(orders_bp)
     app.register_blueprint(reviews_bp)
     app.register_blueprint(admin_bp)
-
+    with app.app_context():
+        create_admin()
     @app.context_processor
     def inject_storefront_context():
         """Inject session user/admin state and live cart/wishlist counts into templates."""
