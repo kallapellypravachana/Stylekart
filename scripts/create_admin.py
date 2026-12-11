@@ -58,30 +58,46 @@ def prompt_admin_details():
         raise ValueError("Admin password must be at least 8 characters long.")
 
     return full_name, email, username, password
+def create_admin():
+    """Non-interactive admin initializer for app startup (like Render)."""
+    full_name = os.environ.get("ADMIN_INIT_NAME", "").strip()
+    email = os.environ.get("ADMIN_INIT_EMAIL", "").strip().lower()
+    username = os.environ.get("ADMIN_INIT_USERNAME", "").strip()
+    password = os.environ.get("ADMIN_INIT_PASSWORD", "")
 
+    # Env vars set cheyakapothe safe ga skip chesthundi (app crash avvadu)
+    if not (full_name and email and username and password):
+        print("[Info] Skipping create_admin: ADMIN_INIT_* env vars not fully set.")
+        return
 
-def main():
-    try:
-        full_name, email, username, password = prompt_admin_details()
-    except ValueError as exc:
-        print(f"[Error] {exc}")
-        sys.exit(1)
+    if len(full_name) < 2:
+        print("[Warning] Skipping create_admin: Full name must be at least 2 characters.")
+        return
+    if not EMAIL_RE.match(email):
+        print("[Warning] Skipping create_admin: Invalid email format.")
+        return
+    if not USERNAME_RE.match(username):
+        print("[Warning] Skipping create_admin: Username must be 3-50 chars (letters, digits, _, ., -).")
+        return
+    if len(password) < 8:
+        print("[Warning] Skipping create_admin: Admin password must be at least 8 characters long.")
+        return
 
     password_hash = generate_password_hash(password, method="pbkdf2:sha256", salt_length=16)
 
-    conn = pymysql.connect(
-        host=os.environ.get("MYSQL_HOST", "127.0.0.1"),
-        port=int(os.environ.get("MYSQL_PORT", "3306")),
-        user=os.environ.get("MYSQL_USER", "root"),
-        password=os.environ.get("MYSQL_PASSWORD", ""),
-        database=os.environ.get("MYSQL_DB", "stylekart_db"),
-        charset="utf8mb4",
-        cursorclass=DictCursor,
-        autocommit=False,
-        ssl=dict(),
-    )
-
+    conn = None
     try:
+        conn = pymysql.connect(
+            host=os.environ.get("MYSQL_HOST", "127.0.0.1"),
+            port=int(os.environ.get("MYSQL_PORT", "3306")),
+            user=os.environ.get("MYSQL_USER", "root"),
+            password=os.environ.get("MYSQL_PASSWORD", ""),
+            database=os.environ.get("MYSQL_DB", "stylekart_db"),
+            charset="utf8mb4",
+            cursorclass=DictCursor,
+            autocommit=False,
+            ssl=dict(),
+        )
         with conn.cursor() as cursor:
             cursor.execute(
                 "SELECT id FROM admins WHERE email = %s OR username = %s",
@@ -109,12 +125,28 @@ def main():
                 print(f"[Success] Created admin account '{username}' ({email}).")
         conn.commit()
     except Exception as exc:
-        conn.rollback()
+        if conn:
+            conn.rollback()
         print(f"[Database Error] Failed to initialize admin account: {exc}")
-        sys.exit(1)
     finally:
-        conn.close()
+        if conn:
+            conn.close()
+
+
+def main():
+    try:
+        full_name, email, username, password = prompt_admin_details()
+    except ValueError as exc:
+        print(f"[Error] {exc}")
+        sys.exit(1)
+
+    os.environ["ADMIN_INIT_NAME"] = full_name
+    os.environ["ADMIN_INIT_EMAIL"] = email
+    os.environ["ADMIN_INIT_USERNAME"] = username
+    os.environ["ADMIN_INIT_PASSWORD"] = password
+    create_admin()
 
 
 if __name__ == "__main__":
     main()
+

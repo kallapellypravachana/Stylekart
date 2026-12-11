@@ -29,6 +29,7 @@ def create_app(config_object=None):
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     db_module.init_app(app)
 
+
     # Register blueprints
     app.register_blueprint(auth_bp)
     app.register_blueprint(products_bp)
