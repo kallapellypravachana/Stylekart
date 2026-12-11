@@ -40,6 +40,18 @@ def create_app(config_object=None):
     app.register_blueprint(admin_bp)
     with app.app_context():
         create_admin()
+    print("========== ADMIN INITIALIZATION CHECK ==========")
+
+    print("MYSQL_HOST exists:", bool(app.config.get("MYSQL_HOST")))
+    print("MYSQL_USER exists:", bool(app.config.get("MYSQL_USER")))
+    print("MYSQL_DB:", app.config.get("MYSQL_DB"))
+
+    print("ADMIN_INIT_NAME exists:", bool(os.getenv("ADMIN_INIT_NAME")))
+    print("ADMIN_INIT_EMAIL exists:", bool(os.getenv("ADMIN_INIT_EMAIL")))
+    print("ADMIN_INIT_USERNAME exists:", bool(os.getenv("ADMIN_INIT_USERNAME")))
+    print("ADMIN_INIT_PASSWORD exists:", bool(os.getenv("ADMIN_INIT_PASSWORD")))
+
+    print("================================================") 
     @app.context_processor
     def inject_storefront_context():
         """Inject session user/admin state and live cart/wishlist counts into templates."""
