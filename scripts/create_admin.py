@@ -6,6 +6,7 @@ It reads ADMIN_INIT_* variables from .env if present, or prompts interactively
 without hardcoding any default production password.
 """
 
+import ssl
 import getpass
 import os
 import re
@@ -77,6 +78,7 @@ def main():
         charset="utf8mb4",
         cursorclass=DictCursor,
         autocommit=False,
+        ssl=dict(),
     )
 
     try:
