@@ -22,6 +22,7 @@ def create_connection(config=None):
         charset=cfg.get("MYSQL_CHARSET", "utf8mb4"),
         cursorclass=DictCursor,
         autocommit=False,
+        ssl={},
     )
 
 
