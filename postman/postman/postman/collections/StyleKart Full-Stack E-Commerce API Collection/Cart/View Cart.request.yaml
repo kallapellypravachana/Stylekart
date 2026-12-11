@@ -1,4 +1,0 @@
-$kind: http-request
-url: "{{base_url}}/api/cart"
-method: GET
-order: 2000

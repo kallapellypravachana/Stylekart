@@ -1,4 +1,0 @@
-$kind: http-request
-url: "{{base_url}}/api/wishlist/{{wishlist_item_id}}"
-method: DELETE
-order: 3000
