@@ -1,6 +1,7 @@
 """MySQL database connection and parameterized query helpers using PyMySQL."""
 
 from contextlib import contextmanager
+import ssl
 import pymysql
 from pymysql.cursors import DictCursor
 from flask import current_app, g
@@ -22,7 +23,7 @@ def create_connection(config=None):
         charset=cfg.get("MYSQL_CHARSET", "utf8mb4"),
         cursorclass=DictCursor,
         autocommit=False,
-        ssl={},
+        ssl=ssl.create_default_context(),
     )
 
 
